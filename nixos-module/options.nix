@@ -28,11 +28,6 @@
     package = lib.mkPackageOption pkgs "emptty" { };
 
     settings = lib.mkOption {
-      # Mirrors exactly what lib.generators.mkValueStringDefault can render
-      # (and lib.generators.toKeyValue serializes): bool/int/float/str/package.
-      # `null` is excluded because it would serialize to the literal "null";
-      # paths are excluded because `"${path}"` interpolation is the better
-      # spelling for files.
       type = lib.types.attrsOf (
         lib.types.oneOf [
           lib.types.bool

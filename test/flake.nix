@@ -32,11 +32,10 @@
 
             services.displayManager.emptty = {
               enable = true;
-              # overrides must land in the conf file verbatim
               settings = {
-                FG_COLOR = "LIGHT_BLACK";   # str
-                VERTICAL_SELECTION = true;  # bool
-                INDENT_SELECTION = 4;      # int
+                FG_COLOR = "LIGHT_BLACK";
+                VERTICAL_SELECTION = true;
+                INDENT_SELECTION = 4;
               };
             };
             services.displayManager.autoLogin = {
