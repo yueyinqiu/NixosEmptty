@@ -25,15 +25,23 @@ assert machine.succeed(f"readlink /proc/{pid}/exe").strip().endswith(
 ), f"exe = {machine.succeed(f'readlink /proc/{pid}/exe')!r}"
 assert machine.succeed(f"readlink /proc/{pid}/fd/0").strip() == "/dev/tty1"
 
+# --- the daemon's PATH resolves the power actions (systemd binaries) ---
+env = machine.succeed(f"tr '\\0' '\\n' < /proc/{pid}/environ")
+path_line = [l for l in env.splitlines() if l.startswith("PATH=")][0]
+assert "-xauth-" in path_line, path_line
+assert "-dbus-" in path_line, path_line
+assert "/run/current-system/sw/bin" in path_line, path_line
+
 # --- the conf file passed to the daemon: the module's keys, the overrides ---
 m = re.search(r"-c (/nix/store/\S+)", unit)
 assert m, f"no -c store path in unit:\n{unit}"
 conf = machine.succeed(f"cat {m.group(1)}")
 assert "TTY_NUMBER=1\n" in conf, conf
+assert "DBUS_LAUNCH=false\n" in conf, conf
 # SWITCH_TTY is left out on purpose: upstream's default (true) applies and the
 # module takes no position on it.
 assert "SWITCH_TTY" not in conf, conf
-assert "XORG_CMD=/nix/store/" in conf and "/bin/Xorg" in conf, conf
+assert "XORG_CMD=/nix/store/" in conf and "/bin/X\n" in conf, conf
 assert "XORG_SESSIONS_PATH=/nix/store/" in conf, conf
 assert "WAYLAND_SESSIONS_PATH=/nix/store/" in conf, conf
 assert "FG_COLOR=LIGHT_BLACK\n" in conf, conf
