@@ -20,10 +20,16 @@ in
         !(config.services.greetd.enable or false)
         && !(config.services.displayManager.sddm.enable or false)
         && !(config.services.displayManager.gdm.enable or false)
+        && !(config.services.xserver.displayManager.lightdm.enable or false)
         && !(config.services.displayManager.ly.enable or false)
         && !(config.services.displayManager.lemurs.enable or false)
         && !(config.services.displayManager.noctalia-greeter.enable or false)
-        && !(config.services.displayManager.regreet.enable or false);
+        && !(config.services.displayManager.regreet.enable or false)
+        && !(config.services.displayManager.cosmic-greeter.enable or false)
+        && !(config.services.displayManager.phrog.enable or false)
+        && !(config.services.displayManager.airlock.enable or false)
+        && !(config.services.displayManager.dux-greeter.enable or false)
+        && !(config.services.displayManager.plasma-login-manager.enable or false);
       message = "another display manager is enabled: emptty takes over the same job and the same VT.";
     }
   ];
@@ -41,10 +47,10 @@ in
     }
     // {
       LANG = lib.mkDefault config.i18n.defaultLocale;
-      XORG_CMD = lib.mkDefault "${lib.getBin pkgs.xorg-server}/bin/Xorg";
+      DBUS_LAUNCH = lib.mkDefault false;
+      XORG_CMD = lib.mkDefault "${lib.getBin pkgs.xorg-server}/bin/X";
       XORG_SESSIONS_PATH = lib.mkDefault "${desktops}/share/xsessions/";
       WAYLAND_SESSIONS_PATH = lib.mkDefault "${desktops}/share/wayland-sessions/";
-      LOGGING_FILE = lib.mkDefault "/var/log/emptty/1.log";
     };
 
   environment.systemPackages = [ cfg.package ];
@@ -115,8 +121,8 @@ in
       ];
 
       path = [
+        "/run/current-system/sw/bin"
         pkgs.xauth
-        pkgs.util-linux
         pkgs.dbus
       ];
 
